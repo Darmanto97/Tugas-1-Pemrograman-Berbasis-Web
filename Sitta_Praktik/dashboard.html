@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SITTA UT - Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body onload="initializeDashboard()">
+    <div class="header">
+        <h1>SITTA UT Dashboard</h1>
+    </div>
+    
+    <div class="content">
+        <p id="greeting"></p> <h2>Menu Utama</h2>
+        <div class="menu-list">
+            <a href="stock.html" class="menu-item">
+                <h3>Informasi Bahan Ajar</h3>
+                <p>Cek ketersediaan dan detail stok.</p>
+            </a>
+            
+            <a href="tracking.html" class="menu-item">
+                <h3>Tracking Pengiriman</h3>
+                <p>Lacak status Delivery Order.</p>
+            </a>
+           
+            <a href="#" class="menu-item" onclick="alert('Menu ini belum tersedia'); return false;">
+                <h3>Monitoring Progress DO</h3>
+                <p>Lihat perkembangan pengiriman bahan ajar.</p>
+            </a>
+
+            <a href="#" class="menu-item" onclick="alert('Menu ini belum tersedia'); return false;">
+                <h3>Rekap Bahan Ajar</h3>
+                <p>Lihat rekapitulasi bahan ajar yang dipesan.</p>
+            </a>
+         
+            <a href="#" class="menu-item" onclick="alert('Menu ini belum tersedia'); return false;">
+                <h3>Histori Transaksi</h3>
+                <p>Lihat riwayat pesanan.</p>
+            </a>
+        </div>
+        
+        <div style="text-align: right; margin-top: 40px;">
+            <a href="login.html" style="color: red; text-decoration: none;">Logout</a>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

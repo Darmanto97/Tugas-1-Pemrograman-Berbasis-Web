@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SITTA UT - Login</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" href="asset/logo UT.png">
+  
+</head>
+<body class="login-body">
+    <div class="login-container">
+        <h2 class="sr-only">SITTA UT Login</h2>
+        <form id="loginForm">
+            <div class="input-group">
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" required placeholder="Contoh: admin@ut.ac.id">
+            </div>
+            <div class="input-group">
+                <label for="password">Password:</label>
+                <input type="password" id="password" name="password" required placeholder="Contoh: ut123">
+            </div>
+            <button type="submit" class="btn-login">Login</button>
+        </form>
+
+        <div class="footer-links">
+            <a href="#" id="lupaPasswordLink">Lupa Password?</a>
+            <a href="#" id="daftarLink">Daftar</a>
+        </div>
+    </div>
+
+    <div id="lupaPasswordModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" data-modal="lupaPasswordModal">&times;</span>
+            <h3>Lupa Password</h3>
+            <p>Fitur ini belum diimplementasikan. Silakan hubungi administrator.</p>
+        </div>
+    </div>
+    <div id="daftarModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" data-modal="daftarModal">&times;</span>
+            <h3>Pendaftaran Akun Baru</h3>
+            <p>Fitur ini belum diimplementasikan. Hanya admin yang berhak mendaftar.</p>
+        </div>
+    </div>
+
+     <!-- Panggil data.js dan logika login -->
+    <script src="js/data.js"></script>
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', function(event) {
+            event.preventDefault(); 
+            
+            const inputEmail = document.getElementById('email').value;
+            const inputPassword = document.getElementById('password').value;
+            
+            // Mencari pengguna yang cocok dalam array dataPengguna (dari data.js)
+            const userFound = dataPengguna.find(user => 
+                user.email === inputEmail && user.password === inputPassword
+            );
+
+            if (userFound) {
+                // Langkah KRUSIAL: Menyimpan data pengguna di localStorage
+                localStorage.setItem('loggedInUser', JSON.stringify({
+                    nama: userFound.nama,
+                    role: userFound.role
+                }));
+
+                alert(`Login Berhasil! Selamat datang, ${userFound.nama} (${userFound.role}).`);
+                window.location.href = 'dashboard.html'; // Arahkan ke dashboard
+            } else {
+                // Login Gagal
+                alert("Email/password yang anda masukkan salah");
+            }
+        });
+
+        // Logika Modal (Tetap sama)
+        const lupaModal = document.getElementById('lupaPasswordModal');
+        const daftarModal = document.getElementById('daftarModal');
+        document.getElementById('lupaPasswordLink').onclick = function(e) { e.preventDefault(); lupaModal.style.display = "block"; };
+        document.getElementById('daftarLink').onclick = function(e) { e.preventDefault(); daftarModal.style.display = "block"; };
+        document.querySelectorAll('.close-btn').forEach(btn => {
+            btn.onclick = function() { document.getElementById(this.getAttribute('data-modal')).style.display = "none"; }
+        });
+        window.onclick = function(event) {
+            if (event.target == lupaModal) lupaModal.style.display = "none";
+            if (event.target == daftarModal) daftarModal.style.display = "none";
+        }
+    </script>
+</body>
+</html>

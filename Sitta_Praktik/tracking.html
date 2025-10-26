@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SITTA UT - Tracking Pengiriman</title>
+   <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="header">
+        <a href="dashboard.html">&larr; Kembali ke Dashboard</a>
+    </div>
+    
+    <div class="content">
+        <h2>Tracking Pengiriman Bahan Ajar</h2>
+        
+        <div class="search-form">
+            <input list="doHistoryList" type="text" id="doNumberInput" placeholder="Masukkan Nomor Delivery Order (DO)" value="">
+            <datalist id="doHistoryList"></datalist>
+            <script>
+            (function(){
+                const key = 'doHistory';
+                const input = document.getElementById('doNumberInput');
+                const list = document.getElementById('doHistoryList');
+                let history = [];
+                try {
+                    history = JSON.parse(localStorage.getItem(key) || '[]');
+                    if (!Array.isArray(history)) history = [];
+                } catch (e) {
+                    history = [];
+                }
+
+                // populate datalist
+                history.forEach(item => {
+                    if (!item) return;
+                    const opt = document.createElement('option');
+                    opt.value = item;
+                    list.appendChild(opt);
+                });
+
+                // prefill input with most recent entry (assumes history[0] is newest)
+                if (history.length) input.value = history[0];
+
+                // save current value to history when "Cari" button is clicked (before calling searchTracking)
+                const btn = document.querySelector('.search-form button[onclick="searchTracking()"]');
+                if (btn) {
+                    btn.addEventListener('click', () => {
+                        const v = (input.value || '').trim();
+                        if (!v) return;
+                        // update history: remove duplicates, put newest first, limit to 10 entries
+                        history = history.filter(x => x !== v);
+                        history.unshift(v);
+                        history = history.slice(0, 10);
+                        localStorage.setItem(key, JSON.stringify(history));
+                    });
+                }
+            })();
+            </script>
+            <button onclick="searchTracking()">Cari</button>
+        </div>
+        
+        <div id="trackingResult">
+            <p style="text-align: center; color: #666;">Silakan masukkan Nomor DO untuk melihat status pengiriman.</p>
+        </div>
+    </div>
+
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

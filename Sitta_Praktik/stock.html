@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SITTA UT - Informasi Stok Bahan Ajar</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* highlight ketika baris difokuskan */
+        .data-table tr.highlight { 
+            background: #fff4a3; 
+            transition: background .25s;
+        }
+        /* agar baris bisa menerima .focus() */
+        .data-table tbody tr[tabindex="-1"]:focus { outline: 2px solid #f39c12; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="dashboard.html">&larr; Kembali ke Dashboard</a>
+    </div>
+    
+    <div class="content">
+    <h2>Informasi Stok Bahan Ajar</h2>
+    
+    <form id="searchForm" class="search-form">
+        <label for="searchInput" class="visually-hidden">Cari bahan ajar</label>
+        <input type="search" id="searchInput" placeholder="Cari bahan ajar, kode MK, ISBN..." />
+        <button type="submit" id="searchBtn" class="search-btn">Cari</button>
+    </form>
+    
+    <button id="tambahStokBtn" class="add-btn">Tambah Stok Baru</button>
+    
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>No.</th>
+                <th>Kode Lokasi</th> 
+                <th>Kode MK</th>
+                <th>Nama Bahan Ajar</th>
+                <th>Edisi</th> <th>Jenis</th> <th>Jumlah Stok</th>
+                <th>Harga</th> <th>ISBN</th> <th>Status</th>
+            </tr>
+        </thead>
+        <tbody id="stokTableBody">
+            </tbody>
+    </table>
+</div>
+
+    <script src="js/data.js"></script>
+    <script src="js/app.js"></script>
+
+    <script>
+    // Fokuskan dan gulir ke baris yang memiliki Kode MK sesuai input.
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('searchForm');
+        const input = document.getElementById('searchInput');
+        const tbody = document.getElementById('stokTableBody');
+
+        function clearHighlights() {
+            tbody.querySelectorAll('tr').forEach(tr => {
+                tr.classList.remove('highlight');
+                if (tr.hasAttribute('tabindex')) tr.removeAttribute('tabindex');
+            });
+        }
+
+        function focusRowByKodeMK(kode) {
+            if (!kode) return;
+            const needle = kode.trim().toLowerCase();
+            if (!needle) return;
+
+            // Hapus highlight lama
+            clearHighlights();
+
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            // index 2 adalah kolom "Kode MK" berdasarkan struktur tabel (0-based)
+            let found = rows.find(tr => {
+                const cell = tr.cells && tr.cells[2];
+                return cell && cell.textContent.trim().toLowerCase() === needle;
+            });
+
+            // jika tidak persis cocok, cari yang mengandung
+            if (!found) {
+                found = rows.find(tr => {
+                    const cell = tr.cells && tr.cells[2];
+                    return cell && cell.textContent.trim().toLowerCase().includes(needle);
+                });
+            }
+
+            if (found) {
+                found.classList.add('highlight');
+                // agar bisa dipanggil focus()
+                found.setAttribute('tabindex', '-1');
+                found.focus();
+                found.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            focusRowByKodeMK(input.value);
+        });
+
+        // juga tangani Enter langsung di input
+        input.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                focusRowByKodeMK(input.value);
+            }
+            // tekan Escape untuk reset cepat
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                resetSearch();
+            }
+        });
+
+        // Buat tombol Reset/Kembali dari pencarian (dibuat dinamis sehingga tidak perlu ubah HTML)
+        const resetBtn = document.createElement('button');
+        resetBtn.type = 'button';
+        resetBtn.id = 'resetSearchBtn';
+        resetBtn.className = 'reset-btn';
+        resetBtn.textContent = 'Reset';
+        // posisikan setelah form
+        form.parentNode.insertBefore(resetBtn, form.nextSibling);
+        // tampilkan hanya saat ada teks di input
+        resetBtn.style.marginLeft = '8px';
+        resetBtn.style.display = input.value.trim() ? 'inline-block' : 'none';
+
+        function resetSearch() {
+            input.value = '';
+            clearHighlights();
+            input.focus();
+            // kembalikan posisi layar ke form agar pengguna melihat daftar lagi
+            form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            // beri tahu app lain (mis. app.js) bahwa reset terjadi
+            document.dispatchEvent(new Event('searchReset'));
+            resetBtn.style.display = 'none';
+        }
+
+        resetBtn.addEventListener('click', resetSearch);
+
+        // tampilkan/ sembunyikan tombol reset sesuai input
+        input.addEventListener('input', function () {
+            resetBtn.style.display = input.value.trim() ? 'inline-block' : 'none';
+        });
+
+        // Jika app.js memuat data secara async, app.js bisa dispatch event 'tablePopulated'
+        // setelah mengisi tbody. Jika ya, baris berikut akan mencoba fokus ulang pada input saat data selesai dimasukkan.
+        document.addEventListener('tablePopulated', function () {
+            focusRowByKodeMK(input.value);
+        });
+    });
+    </script>
+</body>
+</html>
